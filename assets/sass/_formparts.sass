@@ -162,8 +162,11 @@
   font-family: $font-family
   border: 1px solid $dark-gray
   border-radius: 8px
+  -webkit-appearance: none
+  -moz-appearance: none
+  appearance: none
   &.back
-    +linear-gradient($btn-back)
+    +linear-gradient($btn-back-from, $btn-back-to)
     color: darken($btn-back, 50%)
     font-size: 1.1em
     padding: 5px 20px
@@ -176,7 +179,7 @@
     padding: 10px 30px
     float: right
     font-size: 1.2em
-    +linear-gradient($btn-submit)
+    +linear-gradient($btn-submit-from, $btn-submit-to)
     border-color: darken($btn-submit, 10%)
     &.ozn-form-disabled
       background-color: #999
