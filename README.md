@@ -38,6 +38,7 @@ ozn-form（オゾン・フォーム）は、いわゆる「EFO（入力フォー
 ### [v2.9.3.1] - 2026-11-03
 
 - Fixed: PHP 8.4でOAuthトークンが取得できない場合にDeprecatedが発生する問題を修正
+- Fixed: 送信ボタン・戻るボタン（`.ozn-btn.submit` / `.ozn-btn.back`）のグラデーション終点が半透明だったため、iOS Safariで下地の青が透けて紫がかって見える問題を修正（不透明な2色のグラデーション・`background-color`・`appearance: none` を指定し、標準の `linear-gradient()` を追加）
 
 ### [v2.9.3] - 2026-05-26
 
