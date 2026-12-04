@@ -114,6 +114,10 @@ class FormValidation
         if( ! $run_validation) { return $is_valid; }
 
 
+        // 値が送信されていない場合（未選択のラジオボタン・未チェックのチェックボックスなど）は
+        // 空文字として検証する（required を正しく判定するため）
+        if( ! isset($values[$name])) { $values[$name] = ''; }
+
         $is_valid = $this->isValid($name, $values, $validates, $label, $messages);
 
 
