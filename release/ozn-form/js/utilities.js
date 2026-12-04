@@ -189,6 +189,12 @@ window.OznForm.utilities = {
                 name = name.replace('[]', '');
             }
 
+            // 未選択のラジオボタン(undefined)・未チェックのチェックボックス(空配列)は
+            // Ajax 送信時にキーごと欠落して required が検証されないため、空文字にして送る
+            if(form_value === undefined || form_value === null || ($.isArray(form_value) && form_value.length === 0)) {
+                form_value = '';
+            }
+
             form_values[name] = form_value;
         });
 
