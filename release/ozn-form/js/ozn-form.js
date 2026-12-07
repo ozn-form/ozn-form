@@ -44,6 +44,8 @@ jQuery(function ($) {
 
                 // 未検証の項目は送信時に検証されるため、検証済みの項目のみ再検証する
                 if($form_el.hasClass('ozn-form-valid') || $form_el.hasClass('ozn-form-invalid')) {
+                    // 再検証の完了前に送信されても古い検証OKでスキップされないよう、先に外しておく
+                    $form_el.removeClass('ozn-form-valid');
                     validFormValue(form_name, form_config);
                 }
             });
