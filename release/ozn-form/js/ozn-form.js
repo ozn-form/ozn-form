@@ -23,6 +23,33 @@ jQuery(function ($) {
         $('[name="' + form_name + '"]').on('blur', {form_name: form_name}, validateForm);
     });
 
+    /**
+     * 検証条件（validate_condition）の対象項目が変更されたとき、依存する項目を再検証する
+     *
+     * 条件不成立のまま blur して検証OKになった項目が、条件成立後も検証済みとして
+     * 送信時の再検証をスキップされ、サーバー側の検証だけが失敗するのを防ぐ
+     */
+    $.each(Object.keys(OznForm.forms), function () {
+
+        var form_name   = this;
+        var form_config = OznForm.forms[form_name];
+
+        if( ! form_config.validate_condition || ! form_config['validates']) { return true; }
+
+        $.each(Object.keys(form_config.validate_condition), function () {
+
+            $('[name="' + this + '"]').on('change', function () {
+
+                var $form_el = $('[name="' + form_name + '"]');
+
+                // 未検証の項目は送信時に検証されるため、検証済みの項目のみ再検証する
+                if($form_el.hasClass('ozn-form-valid') || $form_el.hasClass('ozn-form-invalid')) {
+                    validFormValue(form_name, form_config);
+                }
+            });
+        });
+    });
+
     // -- 設定に応じてオプション機能を追加
 
     /**
