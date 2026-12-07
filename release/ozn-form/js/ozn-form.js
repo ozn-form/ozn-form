@@ -23,6 +23,55 @@ jQuery(function ($) {
         $('[name="' + form_name + '"]').on('blur', {form_name: form_name}, validateForm);
     });
 
+    /**
+     * 検証条件（validate_condition）の対象項目が変更されたとき、依存する項目を再検証する
+     *
+     * 条件不成立のまま blur して検証OKになった項目が、条件成立後も検証済みとして
+     * 送信時の再検証をスキップされ、サーバー側の検証だけが失敗するのを防ぐ
+     */
+    $.each(Object.keys(OznForm.forms), function () {
+
+        var form_name   = this;
+        var form_config = OznForm.forms[form_name];
+        var request_seq = 0;
+        var pending     = 0;
+
+        if( ! form_config.validate_condition || ! form_config['validates']) { return true; }
+
+        function revalidate() {
+
+            var $form_el = $('[name="' + form_name + '"]');
+            var current  = ++request_seq;
+
+            pending++;
+
+            // 再検証の完了前に送信されても古い検証OKでスキップされないよう、先に外しておく
+            $form_el.removeClass('ozn-form-valid');
+
+            validFormValue(form_name, form_config).always(function () {
+                pending--;
+
+                // 古い応答が最後に届いて結果が上書きされた場合は、最新の条件で再検証し直す
+                // （より新しい通信が残っている間は、その応答で上書きされるため何もしない）
+                if(current !== request_seq && pending === 0) { revalidate(); }
+            });
+        }
+
+        $.each(Object.keys(form_config.validate_condition), function () {
+
+            $('[name="' + this + '"]').on('change', function () {
+
+                var $form_el = $('[name="' + form_name + '"]');
+
+                // 未検証の項目は送信時に検証されるため、検証済み・再検証中の項目のみ対象にする
+                if($form_el.hasClass('ozn-form-valid') || $form_el.hasClass('ozn-form-invalid') || $form_el.data('oznRevalidated')) {
+                    $form_el.data('oznRevalidated', true);
+                    revalidate();
+                }
+            });
+        });
+    });
+
     // -- 設定に応じてオプション機能を追加
 
     /**
